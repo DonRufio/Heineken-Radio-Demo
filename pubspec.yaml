@@ -1,0 +1,46 @@
+name: the_rock_radio
+description: A mobile/desktop application for The Rock radio station.
+
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.17.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.5
+  # Audio player for streaming radio
+  just_audio: ^0.9.32
+  # HTTP requests
+  http: ^1.4.0
+  # State management
+  provider: ^6.0.5
+  # Local storage
+  shared_preferences: ^2.0.18
+  # Icons
+  font_awesome_flutter: ^10.4.0
+  dio: ^5.8.0+1
+  html: ^0.15.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.1
+
+flutter:
+  uses-material-design: true
+  
+  # Assets for the application
+  assets:
+    - assets/images/
+  
+  # To add custom fonts to your application, add a fonts section, like this:
+  # fonts:
+  #   - family: Roboto
+  #     fonts:
+  #       - asset: fonts/Roboto-Regular.ttf
+  #       - asset: fonts/Roboto-Bold.ttf
+  #         weight: 700
