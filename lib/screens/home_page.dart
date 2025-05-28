@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/audio_service.dart';
+import '../services/carousel_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -23,6 +27,87 @@ class _HomePageState extends State<HomePage> {
     // No need to dispose AudioService here as it's managed by Provider
     // and will be disposed when the app is closed
     super.dispose();
+  }
+  
+  // Build a single carousel item
+  Widget _buildCarouselItem(BuildContext context, CarouselItem item) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 5.0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8.0),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Image
+            item.imageUrl.startsWith('http')
+                ? Image.network(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.asset(
+                        'assets/images/placeholder.svg',
+                        fit: BoxFit.cover,
+                      );
+                    },
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Center(
+                        child: CircularProgressIndicator(
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white70),
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                              : null,
+                        ),
+                      );
+                    },
+                  )
+                : Image.asset(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                  ),
+            
+            // Make the entire carousel item tappable if it has a link
+            if (item.linkUrl != null)
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () async {
+                      if (item.linkUrl != null) {
+                        final Uri url = Uri.parse(item.linkUrl!);
+                        try {
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(url, mode: LaunchMode.externalApplication);
+                          } else {
+                            if (kDebugMode) {
+                              print('Could not launch $url');
+                            }
+                          }
+                        } catch (e) {
+                          if (kDebugMode) {
+                            print('Error launching URL: $e');
+                          }
+                        }
+                      }
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -217,18 +302,38 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 
-                // Reserved space for future use (bottom 1/5 of screen)
+                // Dynamic image carousel (bottom 1/5 of screen)
                 Expanded(
-                  flex: 1, // Reduced from flex: 1 in a 1:2 ratio to flex: 1 in a 1:4 ratio
+                  flex: 1, // Maintains 1:4 ratio with player section
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7), // Semi-transparent overlay for better readability
                     ),
-                    child: const Center(
-                      child: Text(
-                        'Reserved for future content',
-                        style: TextStyle(color: Colors.white54),
-                      ),
+                    child: Consumer<CarouselService>(
+                      builder: (context, carouselService, child) {
+                        if (carouselService.isLoading) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        
+                        final items = carouselService.items;
+                        
+                        return FlutterCarousel(
+                          items: items.map((item) => _buildCarouselItem(context, item)).toList(),
+                          options: CarouselOptions(
+                            height: double.infinity,
+                            viewportFraction: 1.0,
+                            enlargeCenterPage: false,
+                            autoPlay: true,
+                            autoPlayInterval: const Duration(seconds: 5),
+                            autoPlayAnimationDuration: const Duration(milliseconds: 800),
+                            autoPlayCurve: Curves.fastOutSlowIn,
+                            enableInfiniteScroll: true,
+                            showIndicator: false,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
