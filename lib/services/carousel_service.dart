@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:cached_network_image/cached_network_image.dart';
 
 class CarouselItem {
   final String id;
@@ -68,6 +70,9 @@ class CarouselService extends ChangeNotifier {
     ),
   ];
 
+  // Cache for preloaded images
+  final Map<String, bool> _preloadedImages = {};
+  
   CarouselService() {
     _loadCarouselItems();
   }
@@ -75,6 +80,40 @@ class CarouselService extends ChangeNotifier {
   List<CarouselItem> get items => _items.isNotEmpty ? _items : _fallbackItems;
   bool get isLoading => _isLoading;
   String? get error => _error;
+  Map<String, bool> get preloadedImages => _preloadedImages;
+  
+  // Method to mark an image as preloaded
+  void markImageAsPreloaded(String imageUrl) {
+    _preloadedImages[imageUrl] = true;
+  }
+  
+  // Check if an image is already preloaded
+  bool isImagePreloaded(String imageUrl) {
+    return _preloadedImages[imageUrl] ?? false;
+  }
+
+  // Preload all images in the background with CachedNetworkImage
+  Future<void> preloadAllImages(BuildContext context) async {
+    for (var item in items) {
+      if (item.imageUrl.startsWith('http') && !isImagePreloaded(item.imageUrl)) {
+        try {
+          // Use CachedNetworkImageProvider for better caching
+          await precacheImage(
+            CachedNetworkImageProvider(
+              item.imageUrl,
+              // Use a unique cache key
+              cacheKey: item.imageUrl,
+            ),
+            context,
+          );
+          // Mark as preloaded
+          markImageAsPreloaded(item.imageUrl);
+        } catch (e) {
+          // Silently handle errors
+        }
+      }
+    }
+  }
 
   Future<void> _loadCarouselItems() async {
     if (_sheetUrl.isEmpty) {

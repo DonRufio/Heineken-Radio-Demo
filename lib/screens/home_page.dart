@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:transparent_image/transparent_image.dart' show kTransparentImage;
+import 'package:cached_network_image/cached_network_image.dart';
 import '../services/audio_service.dart';
 import '../services/carousel_service.dart';
 
@@ -20,6 +22,13 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     // We don't auto-play as browsers require user interaction first
     // The user will need to press the play button to start playback
+    
+    // Preload carousel images with improved caching
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final carouselService = Provider.of<CarouselService>(context, listen: false);
+      // Use the dedicated preloading method
+      carouselService.preloadAllImages(context);
+    });
   }
 
   @override
@@ -29,8 +38,13 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
   
-  // Build a single carousel item
+  // Build a single carousel item with optimized image loading
   Widget _buildCarouselItem(BuildContext context, CarouselItem item) {
+    // Get carousel service to check preloaded status
+    final carouselService = Provider.of<CarouselService>(context, listen: false);
+    final bool isPreloaded = item.imageUrl.startsWith('http') ? 
+        carouselService.isImagePreloaded(item.imageUrl) : true;
+    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 5.0),
       decoration: BoxDecoration(
@@ -49,28 +63,29 @@ class _HomePageState extends State<HomePage> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Image
+            // Image with optimized loading using CachedNetworkImage
             item.imageUrl.startsWith('http')
-                ? Image.network(
-                    item.imageUrl,
+                ? CachedNetworkImage(
+                    imageUrl: item.imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        'assets/images/placeholder.svg',
-                        fit: BoxFit.cover,
-                      );
-                    },
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Center(
-                        child: CircularProgressIndicator(
-                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white70),
-                          value: loadingProgress.expectedTotalBytes != null
-                              ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                              : null,
-                        ),
-                      );
-                    },
+                    // Use memory cache for faster loading
+                    memCacheWidth: MediaQuery.of(context).size.width.toInt(),
+                    // Placeholder while loading
+                    placeholder: (context, url) => Container(
+                      color: Colors.black12,
+                    ),
+                    // Error widget if image fails to load
+                    errorWidget: (context, url, error) => const Center(
+                      child: Icon(
+                        Icons.image_not_supported,
+                        size: 50,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    // Fast fade-in animation
+                    fadeInDuration: const Duration(milliseconds: 100),
+                    // Use disk cache for persistent storage
+                    cacheKey: item.imageUrl,
                   )
                 : Image.asset(
                     item.imageUrl,
@@ -317,20 +332,37 @@ class _HomePageState extends State<HomePage> {
                           );
                         }
                         
+                        if (carouselService.error != null) {
+                          return Center(
+                            child: Text(
+                              'Error loading carousel: ${carouselService.error}',
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                          );
+                        }
+                        
                         final items = carouselService.items;
                         
+                        // Pre-build all carousel items
+                        final carouselItems = items.map((item) => _buildCarouselItem(context, item)).toList();
+                        
                         return FlutterCarousel(
-                          items: items.map((item) => _buildCarouselItem(context, item)).toList(),
+                          items: carouselItems,
                           options: CarouselOptions(
                             height: double.infinity,
                             viewportFraction: 1.0,
                             enlargeCenterPage: false,
                             autoPlay: true,
                             autoPlayInterval: const Duration(seconds: 5),
-                            autoPlayAnimationDuration: const Duration(milliseconds: 800),
+                            autoPlayAnimationDuration: const Duration(milliseconds: 500), // Faster animation
                             autoPlayCurve: Curves.fastOutSlowIn,
                             enableInfiniteScroll: true,
                             showIndicator: false,
+                            initialPage: 0,
+                            padEnds: false,
+                            pauseAutoPlayOnTouch: true,
+                            // Optimize page changes
+                            pageSnapping: true,
                           ),
                         );
                       },
