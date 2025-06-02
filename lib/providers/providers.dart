@@ -7,6 +7,7 @@ import '../services/navigation_service.dart';
 import '../services/data_service.dart';
 import '../services/history_service.dart';
 import '../services/carousel_service.dart';
+import '../services/gigs_service.dart';
 
 class AppProviders extends StatelessWidget {
   final Widget child;
@@ -33,6 +34,7 @@ class AppProviders extends StatelessWidget {
           });
           return service;
         }),
+        ChangeNotifierProvider(create: (_) => GigsService()),
         // Add more providers here as needed
       ],
       child: child,

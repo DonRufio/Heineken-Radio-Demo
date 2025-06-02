@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../screens/home_page.dart';
 import '../screens/history_page.dart';
+import '../screens/gigs_page.dart';
 
 class NavigationService extends ChangeNotifier {
   int _currentIndex = 0;
@@ -8,7 +9,7 @@ class NavigationService extends ChangeNotifier {
   final List<Widget> _screens = [
     const HomePage(), // Listen Live
     const HistoryPage(), // History
-    const Center(child: Text('Gigs & News', style: TextStyle(fontSize: 24, color: Colors.white))),
+    const GigsPage(), // Gigs
     const Center(child: Text('Sponsors', style: TextStyle(fontSize: 24, color: Colors.white))),
     const Center(child: Text('Contact Us', style: TextStyle(fontSize: 24, color: Colors.white))),
   ];

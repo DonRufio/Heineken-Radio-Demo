@@ -29,7 +29,7 @@ class MainAppScreen extends StatelessWidget {
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.event),
-                label: 'Gigs & News',
+                label: 'Gigs',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.business),
