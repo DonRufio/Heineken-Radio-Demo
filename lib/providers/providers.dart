@@ -8,6 +8,7 @@ import '../services/data_service.dart';
 import '../services/history_service.dart';
 import '../services/carousel_service.dart';
 import '../services/gigs_service.dart';
+import '../services/sponsors_service.dart';
 
 class AppProviders extends StatelessWidget {
   final Widget child;
@@ -35,6 +36,15 @@ class AppProviders extends StatelessWidget {
           return service;
         }),
         ChangeNotifierProvider(create: (_) => GigsService()),
+        ChangeNotifierProvider(create: (context) {
+          // Create sponsors service
+          final service = SponsorsService();
+          // Pre-warm the cache after the first frame
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            service.preloadAllImages(context);
+          });
+          return service;
+        }),
         // Add more providers here as needed
       ],
       child: child,

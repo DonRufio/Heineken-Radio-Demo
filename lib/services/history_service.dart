@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as parser;
 import 'package:html/dom.dart' as dom;
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz_data;
 
 /// Represents a single entry in the stream history
 class StreamHistoryEntry {
@@ -43,6 +45,8 @@ class HistoryService extends ChangeNotifier {
   bool get hasError => _error.isNotEmpty;
   
   HistoryService() {
+    // Initialize timezone data
+    tz_data.initializeTimeZones();
     // Fetch history when service is created
     fetchStreamHistory();
   }
@@ -95,8 +99,32 @@ class HistoryService extends ChangeNotifier {
               final cells = row.getElementsByTagName('td');
               
               if (cells.length >= 2) {
-                final time = cells[0].text.trim();
+                var time = cells[0].text.trim();
                 final title = cells[1].text.trim();
+                
+                // Convert time to proper timezone
+                if (time.isNotEmpty) {
+                  // Parse the time string to DateTime
+                  final now = DateTime.now();
+                  final timeParts = time.split(':');
+                  if (timeParts.length == 3) {
+                    final hour = int.parse(timeParts[0]);
+                    final minute = int.parse(timeParts[1]);
+                    final second = int.parse(timeParts[2]);
+                    
+                    // Create a DateTime in UTC with today's date and the parsed time
+                    var timeDate = DateTime.utc(now.year, now.month, now.day, hour, minute, second);
+                    
+                    // Get Dublin timezone
+                    var dublin = tz.getLocation('Europe/Dublin');
+                    
+                    // Convert UTC to Dublin time
+                    final dublinTime = tz.TZDateTime.from(timeDate, dublin);
+                    
+                    // Format the time back to string
+                    time = '${dublinTime.hour.toString().padLeft(2, '0')}:${dublinTime.minute.toString().padLeft(2, '0')}:${dublinTime.second.toString().padLeft(2, '0')}';                    
+                  }
+                }
                 
                 // Skip the current song (which has a "Current Song" label)
                 if (cells.length > 2 && cells[2].text.contains('Current Song')) {

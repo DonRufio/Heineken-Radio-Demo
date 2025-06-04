@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../screens/home_page.dart';
 import '../screens/history_page.dart';
 import '../screens/gigs_page.dart';
+import '../screens/sponsors_page.dart';
+import '../screens/connect_page.dart';
 
 class NavigationService extends ChangeNotifier {
   int _currentIndex = 0;
@@ -10,8 +12,8 @@ class NavigationService extends ChangeNotifier {
     const HomePage(), // Listen Live
     const HistoryPage(), // History
     const GigsPage(), // Gigs
-    const Center(child: Text('Sponsors', style: TextStyle(fontSize: 24, color: Colors.white))),
-    const Center(child: Text('Contact Us', style: TextStyle(fontSize: 24, color: Colors.white))),
+    const SponsorsPage(), // Sponsors
+    const ConnectPage(), // Connect
   ];
   
   Widget get currentScreen => _screens[_currentIndex];

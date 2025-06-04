@@ -99,7 +99,7 @@ class _SettingsPageState extends State<SettingsPage> {
           // Reset button
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red[700],
+              backgroundColor: const Color(0xFFEB0100),
               foregroundColor: Colors.white,
             ),
             onPressed: () {
@@ -145,7 +145,7 @@ class _SettingsPageState extends State<SettingsPage> {
         style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.bold,
-          color: Colors.red[700],
+          color: const Color(0xFFEB0100),
         ),
       ),
     );
@@ -159,7 +159,7 @@ class _SettingsPageState extends State<SettingsPage> {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: Colors.red[700],
+        activeColor: const Color(0xFFEB0100),
       ),
     );
   }
@@ -175,7 +175,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Slider(
             value: value,
             onChanged: onChanged,
-            activeColor: Colors.red[700],
+            activeColor: const Color(0xFFEB0100),
             inactiveColor: Colors.grey[700],
           ),
         ],

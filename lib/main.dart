@@ -23,10 +23,10 @@ class RockRadioApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.black,
-        primaryColor: Colors.red[700],
+        primaryColor: const Color(0xFFEB0100),
         colorScheme: ColorScheme.dark(
-          primary: Colors.red[700]!,
-          secondary: Colors.red[700]!,
+          primary: const Color(0xFFEB0100),
+          secondary: const Color(0xFFEB0100),
         ),
         textTheme: const TextTheme(
           bodyLarge: TextStyle(color: Colors.white),
@@ -36,7 +36,7 @@ class RockRadioApp extends StatelessWidget {
           titleSmall: TextStyle(color: Colors.white),
         ),
         appBarTheme: AppBarTheme(
-          backgroundColor: Colors.red[700],
+          backgroundColor: const Color(0xFFEB0100),
           foregroundColor: Colors.white,
         ),
       ),

@@ -37,7 +37,7 @@ class MainAppScreen extends StatelessWidget {
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.contact_mail),
-                label: 'Contact Us',
+                label: 'Connect',
               ),
             ],
           ),

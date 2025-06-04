@@ -101,7 +101,7 @@ class PlaylistsPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red[700],
+                      backgroundColor: const Color(0xFFEB0100),
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () {
@@ -170,7 +170,7 @@ class PlaylistsPage extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.red[700],
+        backgroundColor: const Color(0xFFEB0100),
         onPressed: () {
           // TODO: Create new playlist
         },

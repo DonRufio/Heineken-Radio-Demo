@@ -100,7 +100,7 @@ class GigDetailPage extends StatelessWidget {
                       // Venue and date
                       Row(
                         children: [
-                          const Icon(Icons.location_on, size: 16, color: Colors.red),
+                          const Icon(Icons.location_on, size: 16, color: Color(0xFFEB0100)),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
