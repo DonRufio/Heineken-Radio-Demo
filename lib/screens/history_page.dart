@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../services/history_service.dart';
 import 'package:dio/dio.dart';
 import 'dart:async';
+import '../services/history_service.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({Key? key}) : super(key: key);
@@ -15,17 +15,16 @@ class _HistoryPageState extends State<HistoryPage> {
   final Map<String, String> _artworkCache = {};
   final Dio _dio = Dio();
   Timer? _refreshTimer;
-  
-  // Last.fm API configuration
+
   static const String _lastFmApiKey = '211e0402ad2fa10ced1738ea836909df';
   static const String _lastFmBaseUrl = 'https://ws.audioscrobbler.com/2.0/';
 
   @override
   void initState() {
     super.initState();
-    // Set up a timer to refresh the history every 60 seconds
     _refreshTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
-      final historyService = Provider.of<HistoryService>(context, listen: false);
+      final historyService =
+          Provider.of<HistoryService>(context, listen: false);
       historyService.refreshHistory();
     });
   }
@@ -36,9 +35,7 @@ class _HistoryPageState extends State<HistoryPage> {
     super.dispose();
   }
 
-  // Fetch album artwork from Last.fm API
   Future<String> _getArtwork(String artist, String track) async {
-    // Check cache first
     final cacheKey = '$artist - $track';
     if (_artworkCache.containsKey(cacheKey)) {
       return _artworkCache[cacheKey]!;
@@ -50,21 +47,18 @@ class _HistoryPageState extends State<HistoryPage> {
         'api_key': _lastFmApiKey,
         'artist': artist,
         'track': track,
-        'format': 'json'
+        'format': 'json',
       });
 
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
-
         if (data['track'] != null &&
             data['track']['album'] != null &&
             data['track']['album']['image'] != null) {
           final List<dynamic> artwork = data['track']['album']['image'];
           if (artwork.isNotEmpty) {
-            // Get the largest image (last in the array)
             final largeImage = artwork[artwork.length - 1]['#text'];
             if (largeImage != null && largeImage.toString().isNotEmpty) {
-              // Cache the result
               _artworkCache[cacheKey] = largeImage.toString();
               return largeImage.toString();
             }
@@ -74,198 +68,322 @@ class _HistoryPageState extends State<HistoryPage> {
     } catch (e) {
       debugPrint('Error fetching album artwork: $e');
     }
-
-    // Return empty string if artwork not found
     return '';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Recently Played'),
+        title: const Text(
+          'HISTORY',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2.0,
+          ),
+        ),
         centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () {
-              final historyService = Provider.of<HistoryService>(context, listen: false);
+              final historyService =
+                  Provider.of<HistoryService>(context, listen: false);
               historyService.refreshHistory();
             },
           ),
         ],
       ),
-      body: Consumer<HistoryService>(
-        builder: (context, historyService, child) {
-          if (historyService.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: Container(
+        color: Colors.black.withValues(alpha: 0.60),
+        child: Consumer<HistoryService>(
+          builder: (context, historyService, child) {
+            if (historyService.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (historyService.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Error loading history',
-                    style: Theme.of(context).textTheme.titleLarge,
+            if (historyService.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error_outline,
+                          size: 48, color: Color(0xFFEB0100)),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Error loading history',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        historyService.error,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.6)),
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: () => historyService.refreshHistory(),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Try Again'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF27824D),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(historyService.error),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => historyService.refreshHistory(),
-                    child: const Text('Try Again'),
+                ),
+              );
+            }
+
+            if (historyService.history.isEmpty) {
+              return Center(
+                child: Text(
+                  'No history available',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                ),
+              );
+            }
+
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0, vertical: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 16),
+
+                    // ── Header card ──────────────────────────────────────
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 28, horizontal: 24),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEB0100).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFEB0100)
+                              .withValues(alpha: 0.40),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.queue_music,
+                            color: Color(0xFFEB0100),
+                            size: 52,
+                          ),
+                          const SizedBox(height: 14),
+                          const Text(
+                            'RECENTLY PLAYED',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 3.5,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'The last tracks played on\nHeineken Radio',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.65),
+                              fontSize: 14,
+                              height: 1.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 36),
+
+                    // ── Section label ────────────────────────────────────
+                    _sectionLabel('TRACK HISTORY'),
+                    const SizedBox(height: 12),
+
+                    // ── Track tiles ──────────────────────────────────────
+                    ...historyService.history
+                        .asMap()
+                        .entries
+                        .map((entry) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: _buildTrackTile(
+                                  entry.value, entry.key + 1),
+                            ))
+                        .toList(),
+
+                    const SizedBox(height: 32),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+
+  Widget _sectionLabel(String text) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        style: TextStyle(
+          color: Colors.white.withValues(alpha: 0.45),
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 2.5,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrackTile(StreamHistoryEntry entry, int position) {
+    return FutureBuilder<String>(
+      future: _getArtwork(entry.artist, entry.track),
+      builder: (context, snapshot) {
+        final artworkUrl =
+            snapshot.hasData && snapshot.data!.isNotEmpty ? snapshot.data! : '';
+
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.40),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.06),
+                width: 1,
+              ),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  // Red left accent strip
+                  Container(width: 4, color: const Color(0xFFEB0100)),
+
+                  // Album artwork / placeholder
+                  SizedBox(
+                    width: 80,
+                    height: 80,
+                    child: artworkUrl.isNotEmpty
+                        ? Image.network(
+                            artworkUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                _artworkPlaceholder(),
+                          )
+                        : snapshot.connectionState == ConnectionState.waiting
+                            ? Container(
+                                color: Colors.grey[850],
+                                child: const Center(
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  ),
+                                ),
+                              )
+                            : _artworkPlaceholder(),
+                  ),
+
+                  // Track info
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            entry.track,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            entry.artist,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.55),
+                              fontSize: 13,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Time + position badge
+                  Padding(
+                    padding: const EdgeInsets.only(right: 14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEB0100)
+                                .withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            '#$position',
+                            style: const TextStyle(
+                              color: Color(0xFFEB0100),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Icon(Icons.access_time,
+                            size: 12,
+                            color: Colors.white.withValues(alpha: 0.35)),
+                        const SizedBox(height: 2),
+                        Text(
+                          entry.time,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.40),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            );
-          }
+            ),
+          ),
+        );
+      },
+    );
+  }
 
-          if (historyService.history.isEmpty) {
-            return const Center(
-              child: Text('No history available'),
-            );
-          }
-
-          return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    'Last 10 Played Songs',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: historyService.history.length,
-                    itemBuilder: (context, index) {
-                      final entry = historyService.history[index];
-                      return FutureBuilder<String>(
-                        future: _getArtwork(entry.artist, entry.track),
-                        builder: (context, snapshot) {
-                          final hasArtwork = snapshot.hasData && snapshot.data!.isNotEmpty;
-                          
-                          return Card(
-                            margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                            color: Colors.grey[900],
-                            elevation: 4,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () {
-                                // Could show more details or play the song
-                              },
-                              child: Row(
-                                children: [
-                                  // Album artwork or placeholder
-                                  Container(
-                                    width: 80,
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      borderRadius: const BorderRadius.only(
-                                        topLeft: Radius.circular(12),
-                                        bottomLeft: Radius.circular(12),
-                                      ),
-                                      color: Colors.grey[800],
-                                    ),
-                                    child: hasArtwork
-                                        ? ClipRRect(
-                                            borderRadius: const BorderRadius.only(
-                                              topLeft: Radius.circular(12),
-                                              bottomLeft: Radius.circular(12),
-                                            ),
-                                            child: Image.network(
-                                              snapshot.data!,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (context, error, stackTrace) {
-                                                return const Icon(
-                                                  Icons.album,
-                                                  size: 40,
-                                                  color: Colors.white70,
-                                                );
-                                              },
-                                            ),
-                                          )
-                                        : const Icon(
-                                            Icons.album,
-                                            size: 40,
-                                            color: Colors.white70,
-                                          ),
-                                  ),
-                                  
-                                  // Song info
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            entry.track,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            entry.artist,
-                                            style: TextStyle(
-                                              color: Colors.grey[400],
-                                              fontSize: 14,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  
-                                  // Time played
-                                  Padding(
-                                    padding: const EdgeInsets.all(12.0),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Icon(
-                                          Icons.history,
-                                          size: 16,
-                                          color: Colors.white70,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          entry.time,
-                                          style: TextStyle(
-                                            color: Colors.grey[400],
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-          );
-        },
+  Widget _artworkPlaceholder() {
+    return Container(
+      color: Colors.grey[850],
+      child: const Center(
+        child: Icon(Icons.album, size: 32, color: Colors.white24),
       ),
     );
   }
