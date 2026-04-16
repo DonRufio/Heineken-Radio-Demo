@@ -32,7 +32,12 @@ class AudioService extends ChangeNotifier {
   String _currentTitle = 'Not Playing';
   String _currentArtworkUrl = '';
   bool _isLoadingArtwork = false;
-  
+  bool _isDisposed = false;
+  bool _skipNextDelay = false;
+
+  // Delay to sync metadata with the buffered audio stream (~30s behind source)
+  static const int _metadataDelaySeconds = 30;
+
   AudioService() {
     _init();
     _fetchCurrentSong();
@@ -289,7 +294,10 @@ class AudioService extends ChangeNotifier {
   void _startSongPolling() {
     // Cancel any existing timer
     _stopSongPolling();
-    
+
+    // Skip the delay on the first fetch so the title shows immediately on play
+    _skipNextDelay = true;
+
     // Fetch immediately
     _fetchCurrentSong();
     
@@ -322,23 +330,31 @@ class AudioService extends ChangeNotifier {
             
             // Only fetch artwork if the song has changed
             if (newArtist != _currentArtist || newTitle != _currentTitle) {
-              _currentArtist = newArtist;
-              _currentTitle = newTitle;
-              
-              // Fetch album artwork
-              _fetchAlbumArtwork(_currentArtist, _currentTitle);
-              
-              // Create a Song object for compatibility with existing code
-              _currentSong = Song(
-                id: 'live-stream',
-                title: _currentTitle,
-                artist: _currentArtist,
-                album: 'Heineken Radio',
-                coverImageUrl: _currentArtworkUrl,
-                duration: const Duration(seconds: 0),  // Live stream has no duration
-              );
-              
-              notifyListeners();
+              final bool applyDelay = !_skipNextDelay;
+              _skipNextDelay = false;
+
+              // Delay update to sync with the buffered audio stream (skipped on first play)
+              Future.delayed(Duration(seconds: applyDelay ? _metadataDelaySeconds : 0), () {
+                if (_isDisposed) return;
+
+                _currentArtist = newArtist;
+                _currentTitle = newTitle;
+
+                // Fetch album artwork
+                _fetchAlbumArtwork(_currentArtist, _currentTitle);
+
+                // Create a Song object for compatibility with existing code
+                _currentSong = Song(
+                  id: 'live-stream',
+                  title: _currentTitle,
+                  artist: _currentArtist,
+                  album: 'Heineken Radio',
+                  coverImageUrl: _currentArtworkUrl,
+                  duration: const Duration(seconds: 0),  // Live stream has no duration
+                );
+
+                notifyListeners();
+              });
             }
           }
         }
@@ -352,6 +368,7 @@ class AudioService extends ChangeNotifier {
   
   @override
   void dispose() {
+    _isDisposed = true;
     _stopSongPolling();
     _audioPlayer.dispose();
     super.dispose();
