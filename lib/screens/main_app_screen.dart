@@ -10,10 +10,18 @@ class MainAppScreen extends StatelessWidget {
     return Consumer<NavigationService>(
       builder: (context, navigationService, child) {
         return Scaffold(
-          body: navigationService.currentScreen,
+          body: Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/bg2.jpg'),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: navigationService.currentScreen,
+          ),
           bottomNavigationBar: BottomNavigationBar(
             backgroundColor: Colors.grey[900],
-            selectedItemColor: Colors.red[700],
+            selectedItemColor: const Color(0xFF27824D),
             unselectedItemColor: Colors.grey,
             currentIndex: navigationService.currentIndex,
             onTap: (index) => navigationService.navigateTo(index),

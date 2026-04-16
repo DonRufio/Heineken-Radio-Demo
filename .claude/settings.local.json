@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter analyze:*)",
+      "Bash(flutter doctor:*)",
+      "Bash(flutter pub:*)",
+      "Bash(dart run:*)",
+      "Bash(powershell -command \"Get-Item 'assets/images/splash.png' | Select-Object Name, LastWriteTime\")",
+      "Bash(powershell -command \"Get-Item 'android/app/src/main/res/drawable/splash.png' | Select-Object Name, LastWriteTime\")",
+      "Bash(powershell -command \"Get-Item 'web/splash/img/light-1x.png' | Select-Object Name, LastWriteTime\")",
+      "Bash(flutter clean:*)",
+      "Bash(dart analyze:*)"
+    ]
+  }
+}

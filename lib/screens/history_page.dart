@@ -130,9 +130,7 @@ class _HistoryPageState extends State<HistoryPage> {
             );
           }
 
-          return Container(
-            color: Colors.black,
-            child: Column(
+          return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
@@ -266,7 +264,6 @@ class _HistoryPageState extends State<HistoryPage> {
                   ),
                 ),
               ],
-            ),
           );
         },
       ),

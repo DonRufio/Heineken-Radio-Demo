@@ -80,9 +80,7 @@ class _GigsPageState extends State<GigsPage> {
             );
           }
 
-          return Container(
-            color: Colors.black,
-            child: Column(
+          return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
@@ -105,7 +103,6 @@ class _GigsPageState extends State<GigsPage> {
                   ),
                 ),
               ],
-            ),
           );
         },
       ),

@@ -32,7 +32,7 @@ class _SponsorsPageState extends State<SponsorsPage> {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
       // Show a snackbar if the URL can't be launched
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not launch $url')),
         );
@@ -91,9 +91,7 @@ class _SponsorsPageState extends State<SponsorsPage> {
             );
           }
 
-          return Container(
-            color: Colors.black,
-            child: Column(
+          return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
@@ -120,7 +118,6 @@ class _SponsorsPageState extends State<SponsorsPage> {
                   ),
                 ),
               ],
-            ),
           );
         },
       ),

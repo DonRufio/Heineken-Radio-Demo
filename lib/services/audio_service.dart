@@ -28,7 +28,7 @@ class AudioService extends ChangeNotifier {
   Timer? _songPollingTimer;
   
   // Current song information
-  String _currentArtist = 'The Rock Radio';
+  String _currentArtist = 'Heineken Radio';
   String _currentTitle = 'Not Playing';
   String _currentArtworkUrl = '';
   bool _isLoadingArtwork = false;
@@ -210,7 +210,7 @@ class AudioService extends ChangeNotifier {
   String get currentSongTitle => _isPlaying ? _currentTitle : 'Not Playing';
   
   // Get current artist name
-  String get currentArtistName => _isPlaying ? _currentArtist : 'The Rock Radio';
+  String get currentArtistName => _isPlaying ? _currentArtist : 'Heineken Radio';
   
   // Get current artwork URL
   String get currentArtworkUrl => _currentArtworkUrl;
@@ -333,7 +333,7 @@ class AudioService extends ChangeNotifier {
                 id: 'live-stream',
                 title: _currentTitle,
                 artist: _currentArtist,
-                album: 'The Rock Radio',
+                album: 'Heineken Radio',
                 coverImageUrl: _currentArtworkUrl,
                 duration: const Duration(seconds: 0),  // Live stream has no duration
               );

@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class Sponsor {
   final String id;
   final String imageUrl;

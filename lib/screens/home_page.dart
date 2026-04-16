@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:transparent_image/transparent_image.dart' show kTransparentImage;
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../services/audio_service.dart';
 import '../services/carousel_service.dart';
 
@@ -41,17 +41,13 @@ class _HomePageState extends State<HomePage> {
   // Build a single carousel item with optimized image loading
   Widget _buildCarouselItem(BuildContext context, CarouselItem item) {
     // Get carousel service to check preloaded status
-    final carouselService = Provider.of<CarouselService>(context, listen: false);
-    final bool isPreloaded = item.imageUrl.startsWith('http') ? 
-        carouselService.isImagePreloaded(item.imageUrl) : true;
-    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 5.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.0),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -129,27 +125,25 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Listen Live'),
+        title: SvgPicture.asset(
+          'assets/heinekenSVG.svg',
+          height: 36,
+          fit: BoxFit.contain,
+        ),
         centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       body: Consumer<AudioService>(
         builder: (context, audioService, child) {
-          return Container(
-            // Apply background image to the entire screen
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/images/bg2.jpg'),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Column(
+          return Column(
               children: [
                 // Player section (upper 4/5 of screen)
                 Expanded(
                   flex: 4, // Increased from 2 to 4 to take more screen space
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7), // Semi-transparent overlay for better readability
+                      color: Colors.black.withValues(alpha: 0.7), // Semi-transparent overlay for better readability
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(20.0),
@@ -178,7 +172,7 @@ class _HomePageState extends State<HomePage> {
                                         borderRadius: BorderRadius.circular(8),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withOpacity(0.3),
+                                            color: Colors.black.withValues(alpha: 0.3),
                                             spreadRadius: 2,
                                             blurRadius: 5,
                                             offset: const Offset(0, 3),
@@ -253,7 +247,7 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             audioService.currentArtistName.isNotEmpty
                                 ? audioService.currentArtistName
-                                : 'The Rock Radio',
+                                : 'Heineken Radio',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 18,
@@ -274,7 +268,7 @@ class _HomePageState extends State<HomePage> {
                                   children: [
                                     // Play/Stop button
                                     FloatingActionButton(
-                                      backgroundColor: Colors.red[700],
+                                      backgroundColor: const Color(0xFF27824D),
                                       onPressed: () {
                                         audioService.togglePlay();
                                       },
@@ -294,7 +288,7 @@ class _HomePageState extends State<HomePage> {
                                             Expanded(
                                               child: Slider(
                                                 value: audioService.volume,
-                                                activeColor: Colors.red[700],
+                                                activeColor: const Color(0xFF27824D),
                                                 inactiveColor: Colors.grey[600],
                                                 onChanged: (newValue) {
                                                   audioService.setVolume(newValue);
@@ -322,7 +316,7 @@ class _HomePageState extends State<HomePage> {
                   flex: 1, // Maintains 1:4 ratio with player section
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7), // Semi-transparent overlay for better readability
+                      color: Colors.black.withValues(alpha: 0.7), // Semi-transparent overlay for better readability
                     ),
                     child: Consumer<CarouselService>(
                       builder: (context, carouselService, child) {
@@ -370,7 +364,6 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ],
-            ),
           );
         },
       ),

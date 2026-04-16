@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../services/gigs_service.dart';
-import '../models/gig.dart';
 
 class GigDetailPage extends StatelessWidget {
   final String gigId;
@@ -167,7 +166,7 @@ class GigDetailPage extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           gig.ticketPrice,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 18,

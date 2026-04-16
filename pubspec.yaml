@@ -33,6 +33,7 @@ dependencies:
   cached_network_image: ^3.2.3
   intl: ^0.18.1
   timezone: ^0.10.1
+  flutter_svg: ^2.0.10+1
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +46,7 @@ flutter:
   # Assets for the application
   assets:
     - assets/images/
+    - assets/heinekenSVG.svg
   
   # To add custom fonts to your application, add a fonts section, like this:
   # fonts:
